@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Task Assign</title>
+        <style>
+        
+                * {
+                    box-sizing: border-box;
+                    font-family: Arial, Helvetica, sans-serif;
+                }
+
+                body {
+                    background: #f4f6f9;
+                    padding: 40px;
+                }
+
+                form {
+                    max-width: 520px;
+                    margin: auto;
+                    background: #fff;
+                    padding: 25px 30px;
+                    border-radius: 10px;
+                    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+                }
+
+                h2 {
+                    text-align: center;
+                    margin-bottom: 20px;
+                }
+
+                .assign {
+                    margin-bottom: 18px;
+                }
+
+                label {
+                    display: block;
+                    font-weight: 600;
+                    margin-bottom: 6px;
+                    color: #333;
+                }
+
+                input, select {
+                    width: 100%;
+                    padding: 10px 12px;
+                    border-radius: 6px;
+                    border: 1px solid #ccc;
+                    font-size: 14px;
+                }
+
+                input:disabled, select:disabled {
+                    background: #eee;
+                    cursor: not-allowed;
+                }
+
+                .inline {
+                    display: flex;
+                    flex-wrap: wrap;
+                    gap: 10px;
+                }
+
+                .inline label {
+                    font-weight: normal;
+                }
+
+                button {
+                    width: 100%;
+                    padding: 12px;
+                    background: #4f46e5;
+                    color: #fff;
+                    font-size: 16px;
+                    border: none;
+                    border-radius: 6px;
+                    cursor: pointer;
+                    opacity: 0.5;
+                }
+
+                button:enabled {
+                    opacity: 1;
+                }
+
+                button:disabled {
+                    cursor: not-allowed;
+                }
+                table, th, td {
+                    border: 1px solid #ccc;
+                    padding: 10px;
+                    text-align: left;
+                }
+
+        </style>
+    </head>
+    <body>
+        <form id="taskForm">
+            <div class="assign">
+                <label>Assign To</label>
+                <input type="text" id="ass_name"  disabled />
+            </div>
+            <div class="assign">
+                <label>Task</label>
+                <input type="text" id="task_name" disabled/>
+            </div>
+            <div class="assign">
+                <label>Description</label>
+                <input type="text" id="des_task" disabled/>
+            </div>
+            <div class="assign">
+                <label>Date Of Assign</label>
+                <input type="date" id="date" disabled/>
+            </div>
+            <div class="assign">
+                <label>Select Perority</label>
+                <select id="priority" disabled>
+                    <option value="">Select Perority</option>
+                    <option value="low">Low</option>
+                    <option value="medium">Medium</option>
+                    <option value="high">High</option>
+
+                    </option>
+                </select>
+            </div>
+            <div class="assign">
+                <label>Deadline</label>
+                <div class="inline">
+                    <label><input type="radio" name="dead" value="1" disabled> 1 Week</label>
+                    <label><input type="radio" name="dead" value="2" disabled> 2 Week</label>
+                    <label><input type="radio" name="dead" value="3" disabled> 3 Week</label>
+                    <label><input type="radio" name="dead" value="4" disabled> 4 Week</label>
+                </div>
+            </div>
+            <div class="assign">
+                <label>Status</label>
+                <div class="inline">
+                    <label><input type="checkbox" class="status" disabled> Not Started</label>
+                    <label><input type="checkbox" class="status" disabled> In Progress</label>
+                    <label><input type="checkbox" class="status" disabled> Completed</label>
+                    <label><input type="checkbox" class="status" disabled> On Hold</label>
+                    <label><input type="checkbox" class="status" disabled> Cancelled</label>
+                </div>
+            </div>
+            <button type="submit" id="submitBtn" disabled>Add Task</button>
+
+        </form>
+        <table id="taskTable" style="display:none; margin-top:30px; width:100%; border-collapse:collapse;">
+            <thead>
+                <tr style="background:#4f46e5; color:#fff;">
+                    <th>Assign To</th>
+                    <th>Task</th>
+                    <th>Description</th>
+                    <th>Date</th>
+                    <th>Priority</th>
+                    <th>Deadline</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+
+<style>
+    table, th, td {
+        border: 1px solid #ccc;
+        padding: 10px;
+        text-align: left;
+    }
+</style>
+
+        <script>
+            var  ass_name  = document.getElementById("ass_name");
+            var  task_name = document.getElementById("task_name");
+            var  des_task  = document.getElementById("des_task");
+            var  date      = document.getElementById("date");
+            var  priority  = document.getElementById("priority");
+            var  submitBtn = document.getElementById("submitBtn");
+            var fields=[
+                ass_name,
+                task_name,
+                des_task,
+                date,
+                priority];
+
+                ass_name.disabled = false;
+                fields.slice(1).forEach(f => f.disabled = true);
+
+                var radios=document.querySelectorAll('input[name="dead"]');
+                var status=document.querySelectorAll('.status');
+                
+
+                fields.forEach((field,index)=>{
+                    field.addEventListener("input",()=>{
+                        if(field.value.trim()!="" && fields[index+1]){
+                            fields[index+1].disabled=false;
+                        }
+                        else{
+                            for(var i=index+1;i<fields.length;i++){
+                                fields[i].disabled=true;
+                                fields[i].value="";
+                            }
+                            radios.forEach(r => {
+                                r.checked = false;
+                                r.disabled = true;
+                            });
+                            status.forEach(cb => {
+                                cb.checked = false;
+                                cb.disabled = true;
+                            });
+                            
+                        }
+                        
+                        checkAllFilled();
+                    });
+                });
+                priority.addEventListener("change", () => {
+                if(priority.value){
+                    radios.forEach(r=>r.disabled=false);
+                }
+                else{
+                    radios.forEach(r=>{
+                        r.checked=false;
+                        r.disabled=true;
+                    });
+                     status.forEach(cb => {
+                        cb.checked = false;
+                        cb.disabled = true;
+                        
+                    });
+                    checkAllFilled();
+
+                }
+               
+            });
+
+  // Enable checkboxes after radio selected
+                document.querySelectorAll('input[name="dead"]').forEach(radio => { radio.addEventListener("change", () => { 
+                    document.querySelectorAll('.status').forEach(cb => cb.disabled = false); 
+                    checkAllFilled(); 
+                }); 
+            });
+            // Status checkbox change → enable submit
+                document.querySelectorAll('.status').forEach(cb => {
+                    cb.addEventListener("change", () => {
+                        checkAllFilled();
+                    });
+                });
+  // Enable submit button only when all done
+            function checkAllFilled() {
+                const radiosChecked = document.querySelector('input[name="dead"]:checked');
+                const statusChecked = document.querySelector('.status:checked');
+
+                submitBtn.disabled = !(
+                    ass_name.value.trim() &&
+                    task_name.value.trim() &&
+                    des_task.value.trim() &&
+                    date.value &&
+                    priority.value &&
+                    radiosChecked &&
+                    statusChecked
+                );
+            }
+        </script>
+        <script>
+            document.getElementById("taskForm").addEventListener("submit", function(e){
+                e.preventDefault();
+                var deadline=document.querySelector("input[name='dead']:checked").parentNode.textContent.trim();
+                var status_val=document.querySelector(".status:checked").parentNode.textContent.trim();
+                var table=document.getElementById("taskTable");
+                var tbody=document.querySelector("tbody");
+                var row=document.createElement("tr");
+                row.innerHTML = `<td>${ass_name.value}</td>
+                                <td>${task_name.value}</td>
+                                <td>${des_task.value}</td>
+                                <td>${date.value}</td>
+                                <td>${priority.value}</td>
+                                <td>${deadline}</td>
+                                <td>${status_val}</td>
+                                `;
+                            tbody.appendChild(row);
+                            table.style.display="table";
+
+                            Swal.fire({
+                                icon:'success',
+                                title:'Task Added!',
+                                text:'Your task has been added successfully 🎉',
+                                confirmButtonColor: '#3085d6'
+
+                            });
+
+                            this.reset();
+                            submitBtn.disabled=true;
+
+                            fields.slice(1).forEach(f => f.disabled = true);
+                            radios.forEach(r => r.disabled = true);
+                            status.forEach(cb => cb.disabled = true);
+                
+            });
+        </script>
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+        
+    </body>
+</html>
